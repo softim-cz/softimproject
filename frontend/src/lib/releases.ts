@@ -13,6 +13,14 @@ export interface ReleaseEntry {
 
 export const releases: ReleaseEntry[] = [
   {
+    version: "0.2.14",
+    date: "2. 7. 2026",
+    headline: "Kód projektu z názvu při migraci",
+    changed: [
+      "Migrace odvozuje kód projektu ze zkratky v názvu (např. „UNITEGRA (UNI)“ → UNI) místo číselného identifikátoru ze zdroje.",
+    ],
+  },
+  {
     version: "0.2.13",
     date: "2. 7. 2026",
     headline: "Oprava editace projektu (mazání údajů) a doplnění firmy",
