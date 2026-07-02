@@ -925,19 +925,40 @@ public sealed class SyncEngine(
     private static DateOnly? ParseDateOnly(string? date) { if (string.IsNullOrWhiteSpace(date)) return null; return DateOnly.TryParse(date, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? d : null; }
     private static string GenerateProjectCode(string name) { var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries); if (words.Length == 1) return words[0][..Math.Min(3, words[0].Length)].ToUpperInvariant(); return string.Concat(words.Take(6).Select(w => char.ToUpperInvariant(w[0]))); }
 
-    // Prefer the source system's project code (EP identifier / Jira key), sanitized to the
-    // uppercase-alphanumeric, max-6 shape the ProjectMan code column requires; fall back to a
-    // code derived from the name when the source has none or it sanitizes to fewer than 2 chars.
+    // Builds the ProjectMan project code (uppercase-alphanumeric, max 6). Priority:
+    // 1) a short code in the name's parentheses — "UNITEGRA (UNI)" / "(AM) Implementace" → UNI/AM
+    //    (source systems like this EasyProject expose only a numeric identifier, a poor code);
+    // 2) a source identifier/slug that actually contains letters (Jira key, Redmine slug);
+    // 3) initials derived from the name.
     private static string BuildProjectCode(string? sourceCode, string name)
     {
+        if (ExtractParentheticalCode(name) is { } fromName) return fromName;
+
         if (!string.IsNullOrWhiteSpace(sourceCode))
         {
             var cleaned = new string(sourceCode
                 .Where(c => c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9'))
                 .ToArray()).ToUpperInvariant();
-            if (cleaned.Length >= 2) return cleaned[..Math.Min(6, cleaned.Length)];
+            if (cleaned.Length >= 2 && cleaned.Any(char.IsLetter)) return cleaned[..Math.Min(6, cleaned.Length)];
         }
         return GenerateProjectCode(name);
+    }
+
+    // Extracts a short code enclosed in parentheses anywhere in the name (2–6 chars, starts with
+    // a letter, alphanumeric only). Returns null when there's no such token.
+    private static string? ExtractParentheticalCode(string name)
+    {
+        var open = name.IndexOf('(');
+        if (open < 0) return null;
+        var close = name.IndexOf(')', open + 1);
+        if (close <= open + 1) return null;
+
+        var inner = name[(open + 1)..close];
+        if (inner.Length is >= 2 and <= 6
+            && char.IsLetter(inner[0])
+            && inner.All(c => c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9')))
+            return inner.ToUpperInvariant();
+        return null;
     }
     private async Task<string> EnsureUniqueCode(string baseCode, CancellationToken ct)
     {

@@ -329,6 +329,29 @@ public class SyncEngineTests
         (await db.Projects.SingleAsync()).Code.Should().Be("UNITEG");
     }
 
+    [Fact]
+    public async Task Prefers_Parenthetical_Code_In_Name_Over_Numeric_Identifier()
+    {
+        await using var db = CreateDbContext();
+        var (doneStateId, _) = await SeedAsync(db);
+        var jobId = await SeedJobAsync(db);
+
+        // EasyProject exposes a numeric identifier (= project id); the human code lives in the
+        // name's parentheses. "UNITEGRA (UNI)" + identifier "137" → code "UNI", not "137".
+        var connector = new FakeSourceConnector
+        {
+            Projects = [new CanonicalProject("137", "UNITEGRA (UNI)", null, CanonicalProjectStatus.Active, null, null, null, [], SourceCode: "137")],
+            Issues = [],
+        };
+        var engine = BuildEngine(db, out var tracker);
+        tracker.Init(jobId);
+
+        await engine.ExecuteAsync(jobId, AdminId, BuildRequest(doneStateId) with { ProjectExternalIds = ["137"] }, connector,
+            new SourceConnectionContext("https://ep.example", "key"), JobSink(db, jobId));
+
+        (await db.Projects.SingleAsync()).Code.Should().Be("UNI");
+    }
+
     private static CanonicalIssue Issue(string externalId, string title) => new(
         externalId, title, null, null, "2", "Done", null, null, null, null, null, null, "50", "Web Project",
         [], [], [], [])
