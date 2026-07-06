@@ -13,6 +13,14 @@ export interface ReleaseEntry {
 
 export const releases: ReleaseEntry[] = [
   {
+    version: "0.2.16",
+    date: "6. 7. 2026",
+    headline: "Dlouhý popis ticketu se roluje",
+    fixed: [
+      "Pole Popis na detailu ticketu má nově pevnou maximální výšku s vertikálním rolováním – dlouhý popis už neroztáhne stránku donekonečna.",
+    ],
+  },
+  {
     version: "0.2.15",
     date: "6. 7. 2026",
     headline: "Migrace natáhne všechny výkazy z EasyProjectu",
