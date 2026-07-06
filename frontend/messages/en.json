@@ -835,6 +835,7 @@
     "implementationNotesPlaceholder": "Write implementation notes here…",
     "editImplementationNotesAriaLabel": "Edit implementation notes",
     "implementationNotesUpdated": "Implementation notes updated.",
+    "type": "Type",
     "externalBudgetLabel": "External budget",
     "noExternalBudget": "Not set",
     "editExternalBudgetAriaLabel": "Change external budget",

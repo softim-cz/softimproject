@@ -835,6 +835,7 @@
     "implementationNotesPlaceholder": "Sem zapište poznámku k realizaci…",
     "editImplementationNotesAriaLabel": "Upravit poznámku k realizaci",
     "implementationNotesUpdated": "Poznámka k realizaci upravena.",
+    "type": "Typ",
     "externalBudgetLabel": "Externí rozpočet",
     "noExternalBudget": "Neuveden",
     "editExternalBudgetAriaLabel": "Změnit externí rozpočet",
