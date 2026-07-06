@@ -13,6 +13,14 @@ export interface ReleaseEntry {
 
 export const releases: ReleaseEntry[] = [
   {
+    version: "0.2.15",
+    date: "6. 7. 2026",
+    headline: "Migrace natáhne všechny výkazy z EasyProjectu",
+    fixed: [
+      "Import výkazů z EasyProjectu tahal jen malý recentní zlomek (kvůli výchozímu filtru období v EP API) – nově se táhne celá historie, takže se přenesou všechny výkazy.",
+    ],
+  },
+  {
     version: "0.2.14",
     date: "2. 7. 2026",
     headline: "Kód projektu z názvu při migraci",

@@ -74,9 +74,15 @@ public sealed class EasyProjectApiClient(HttpClient httpClient, ILogger<EasyProj
         return JsonSerializer.Deserialize<EpIssue>(issueElement.GetRawText(), JsonOptions)!;
     }
 
+    // EasyProject's time_entries API applies a default recent-period filter: without an explicit
+    // spent_on range it returns only a small recent subset (often nothing for older projects).
+    // A wide from/to overrides it so the full history is fetched (verified: project returned 0
+    // without the range, 2698 with it).
+    private const string TimeEntriesFullRange = "from=2000-01-01&to=2099-12-31";
+
     public async Task<List<EpTimeEntry>> GetProjectTimeEntriesAsync(string baseUrl, string apiKey, int projectId, CancellationToken ct)
     {
-        return await GetAllPaginatedAsync<EpTimeEntry>(baseUrl, $"projects/{projectId}/time_entries", apiKey, "time_entries", ct);
+        return await GetAllPaginatedAsync<EpTimeEntry>(baseUrl, $"projects/{projectId}/time_entries", apiKey, "time_entries", ct, TimeEntriesFullRange);
     }
 
     public async Task<List<EpUser>> GetUsersAsync(string baseUrl, string apiKey, CancellationToken ct)
