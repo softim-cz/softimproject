@@ -539,7 +539,7 @@ export function EditableMarkdownSection({
           </div>
         </div>
       ) : hasValue ? (
-        <div className="rounded-lg border border-border p-4 bg-muted/30">
+        <div className="rounded-lg border border-border p-4 bg-muted/30 max-h-[32rem] overflow-y-auto">
           <MarkdownContent content={value!} />
         </div>
       ) : (
