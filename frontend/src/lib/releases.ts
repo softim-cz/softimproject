@@ -13,6 +13,14 @@ export interface ReleaseEntry {
 
 export const releases: ReleaseEntry[] = [
   {
+    version: "0.2.17",
+    date: "6. 7. 2026",
+    headline: "Náhled ticketu zobrazuje všechny atributy",
+    changed: [
+      "Náhled ticketu (v seznamu úkolů i na kanbanu) nově zobrazuje všechny atributy z pravého sloupce detailu – autor, nadřízený úkol, odpracováno, externí pole (rozpočet, uživatel, ID, URL, projekt), vytvořeno a aktualizováno.",
+    ],
+  },
+  {
     version: "0.2.16",
     date: "6. 7. 2026",
     headline: "Dlouhý popis ticketu se roluje",

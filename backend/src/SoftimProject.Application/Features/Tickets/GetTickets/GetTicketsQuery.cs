@@ -33,7 +33,15 @@ public sealed record TicketListItemDto(
     decimal CumulativeWorkedHours,
     int CommentsCount,
     int AttachmentsCount,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    TicketUserDto? Reporter,
+    string? ParentTicketKey,
+    string? ExternalId,
+    string? ExternalUrl,
+    decimal? ExternalBudget,
+    string? ExternalUser,
+    string? ExternalProject,
+    DateTime? UpdatedAt);
 
 public sealed record GetTicketsQuery(
     Guid ProjectId,
@@ -129,7 +137,15 @@ public sealed class GetTicketsQueryHandler(
                 t.CumulativeWorkedHours,
                 t.Comments.Count,
                 t.Attachments.Count,
-                t.CreatedAt))
+                t.CreatedAt,
+                t.Reporter != null ? new TicketUserDto(t.Reporter.Id, t.Reporter.DisplayName) : null,
+                t.ParentTicket != null ? t.ParentTicket.Project.Code + "-" + t.ParentTicket.Number : null,
+                t.ExternalId,
+                t.ExternalUrl,
+                t.ExternalBudget,
+                t.ExternalUser,
+                t.ExternalProject,
+                t.UpdatedAt))
             .ToListAsync(cancellationToken);
 
         return new PagedResult<TicketListItemDto>(items, totalCount, page, pageSize);

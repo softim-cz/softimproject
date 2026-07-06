@@ -2,9 +2,19 @@
 
 import { X, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { PriorityBadge } from "@/components/shared/priority-badge";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { Ticket } from "@/types";
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="text-xs font-medium text-muted-foreground mb-1">{label}</p>
+      <div className="text-sm text-foreground">{children}</div>
+    </div>
+  );
+}
 
 export function TaskPreviewSidebar({
   ticket,
@@ -15,7 +25,11 @@ export function TaskPreviewSidebar({
   code: string;
   onClose: () => void;
 }) {
+  const t = useTranslations("TicketDetail");
+
   if (!ticket) return null;
+
+  const fmtDate = (value?: string) => (value ? new Date(value).toLocaleDateString() : null);
 
   return (
     <div className="w-96 border-l border-border bg-card flex flex-col h-full overflow-hidden">
@@ -41,78 +55,86 @@ export function TaskPreviewSidebar({
         </div>
       </div>
 
-      {/* Content */}
+      {/* Content — mirrors the ticket detail right column */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {/* Status & Priority */}
         <div className="flex items-center gap-2 flex-wrap">
           <StatusBadge name={ticket.taskStateName} color={ticket.taskStateColor} />
           <PriorityBadge name={ticket.ticketPriorityName} color={ticket.ticketPriorityColor} />
         </div>
 
-        {/* Task Type */}
         {ticket.taskTypeName && (
-          <div>
-            <p className="text-xs font-medium text-muted-foreground mb-1">Type</p>
-            <p className="text-sm">
-              {ticket.taskTypeIcon && <span className="mr-1">{ticket.taskTypeIcon}</span>}
-              {ticket.taskTypeName}
-            </p>
-          </div>
+          <Field label={t("type")}>
+            {ticket.taskTypeIcon && <span className="mr-1">{ticket.taskTypeIcon}</span>}
+            {ticket.taskTypeName}
+          </Field>
         )}
 
-        {/* Description */}
-        {ticket.description && (
-          <div>
-            <p className="text-xs font-medium text-muted-foreground mb-1">Description</p>
-            <p className="text-sm text-foreground whitespace-pre-wrap line-clamp-6">
-              {ticket.description}
-            </p>
-          </div>
+        <Field label={t("assignee")}>{ticket.assignee?.displayName || t("unassigned")}</Field>
+
+        <Field label={t("reporter")}>{ticket.reporter?.displayName || t("unknownUser")}</Field>
+
+        {ticket.parentTicketKey && (
+          <Field label={t("parentTicket")}>
+            <Link
+              href={`/projects/${code}/tickets/${ticket.parentTicketKey}`}
+              className="text-accent-orange hover:underline font-mono"
+            >
+              {ticket.parentTicketKey}
+            </Link>
+          </Field>
         )}
 
-        {/* Assignee */}
-        <div>
-          <p className="text-xs font-medium text-muted-foreground mb-1">Assignee</p>
-          <p className="text-sm">{ticket.assignee?.displayName || "Unassigned"}</p>
-        </div>
+        {ticket.dueDate && <Field label={t("dueDate")}>{fmtDate(ticket.dueDate)}</Field>}
 
-        {/* Due date */}
-        {ticket.dueDate && (
-          <div>
-            <p className="text-xs font-medium text-muted-foreground mb-1">Due Date</p>
-            <p className="text-sm">{ticket.dueDate}</p>
-          </div>
-        )}
-
-        {/* Estimated hours */}
         {ticket.estimatedHours != null && (
-          <div>
-            <p className="text-xs font-medium text-muted-foreground mb-1">Estimated Hours</p>
-            <p className="text-sm">{ticket.estimatedHours}h</p>
-          </div>
+          <Field label={t("estimatedHours")}>{ticket.estimatedHours}h</Field>
         )}
 
-        {/* Worked hours */}
         {ticket.cumulativeWorkedHours != null && ticket.cumulativeWorkedHours > 0 && (
-          <div>
-            <p className="text-xs font-medium text-muted-foreground mb-1">Worked Hours</p>
-            <p className="text-sm">{ticket.cumulativeWorkedHours}h</p>
-          </div>
+          <Field label={t("workedHours")}>{ticket.cumulativeWorkedHours}h</Field>
         )}
 
-        {/* Last comment */}
+        {ticket.externalBudget != null && ticket.externalBudget !== 0 && (
+          <Field label={t("externalBudgetLabel")}>{ticket.externalBudget}</Field>
+        )}
+
+        {ticket.externalUser?.trim() && (
+          <Field label={t("externalUserLabel")}>{ticket.externalUser}</Field>
+        )}
+
+        {ticket.externalId?.trim() && (
+          <Field label={t("externalIdLabel")}>
+            <span className="font-mono">{ticket.externalId}</span>
+          </Field>
+        )}
+
+        {ticket.externalUrl?.trim() && (
+          <Field label={t("externalUrlLabel")}>
+            <a
+              href={ticket.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-orange hover:underline inline-flex items-center gap-1 break-all"
+            >
+              <ExternalLink className="h-3 w-3 shrink-0" />
+              {ticket.externalUrl}
+            </a>
+          </Field>
+        )}
+
+        {ticket.externalProject?.trim() && (
+          <Field label={t("externalProjectLabel")}>{ticket.externalProject}</Field>
+        )}
+
         {ticket.lastComment && (
-          <div>
-            <p className="text-xs font-medium text-muted-foreground mb-1">Last Comment</p>
-            <p className="text-sm text-muted-foreground line-clamp-3">{ticket.lastComment}</p>
-          </div>
+          <Field label={t("lastComment")}>
+            <span className="text-muted-foreground line-clamp-3">{ticket.lastComment}</span>
+          </Field>
         )}
 
-        {/* Created */}
-        <div>
-          <p className="text-xs font-medium text-muted-foreground mb-1">Created</p>
-          <p className="text-sm">{new Date(ticket.createdAt).toLocaleDateString()}</p>
-        </div>
+        <Field label={t("createdAt")}>{fmtDate(ticket.createdAt)}</Field>
+
+        {ticket.updatedAt && <Field label={t("updatedAt")}>{fmtDate(ticket.updatedAt)}</Field>}
       </div>
     </div>
   );
