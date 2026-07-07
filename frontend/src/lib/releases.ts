@@ -13,6 +13,14 @@ export interface ReleaseEntry {
 
 export const releases: ReleaseEntry[] = [
   {
+    version: "0.2.19",
+    date: "7. 7. 2026",
+    headline: "Užší okraje přehledů",
+    changed: [
+      "Odsazení obsahu stránek se zúžilo (z 24 px na 16 px), přehledy a formuláře tak využijí víc šířky.",
+    ],
+  },
+  {
     version: "0.2.18",
     date: "7. 7. 2026",
     headline: "Jednotný náhled ticketu",
