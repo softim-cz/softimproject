@@ -13,6 +13,14 @@ export interface ReleaseEntry {
 
 export const releases: ReleaseEntry[] = [
   {
+    version: "0.2.18",
+    date: "7. 7. 2026",
+    headline: "Jednotný náhled ticketu",
+    changed: [
+      "Náhled ticketu zobrazuje všechny atributy vždy a ve stejném pořadí; prázdné hodnoty jsou označené „—“. Každý úkol tak má stejnou, úplnou strukturu náhledu.",
+    ],
+  },
+  {
     version: "0.2.17",
     date: "6. 7. 2026",
     headline: "Náhled ticketu zobrazuje všechny atributy",

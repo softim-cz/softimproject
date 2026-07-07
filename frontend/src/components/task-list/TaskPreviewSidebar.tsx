@@ -29,7 +29,12 @@ export function TaskPreviewSidebar({
 
   if (!ticket) return null;
 
+  // Empty values are always rendered as a uniform placeholder so every ticket's preview has the
+  // same structure (consistent) and shows every attribute (complete) — mirroring the detail's
+  // right column.
+  const dash = <span className="text-muted-foreground">—</span>;
   const fmtDate = (value?: string) => (value ? new Date(value).toLocaleDateString() : null);
+  const has = (v?: string | null) => (v?.trim() ? v : null);
 
   return (
     <div className="w-96 border-l border-border bg-card flex flex-col h-full overflow-hidden">
@@ -55,61 +60,63 @@ export function TaskPreviewSidebar({
         </div>
       </div>
 
-      {/* Content — mirrors the ticket detail right column */}
+      {/* Content — every attribute from the detail right column, always in the same order */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         <div className="flex items-center gap-2 flex-wrap">
           <StatusBadge name={ticket.taskStateName} color={ticket.taskStateColor} />
           <PriorityBadge name={ticket.ticketPriorityName} color={ticket.ticketPriorityColor} />
         </div>
 
-        {ticket.taskTypeName && (
-          <Field label={t("type")}>
-            {ticket.taskTypeIcon && <span className="mr-1">{ticket.taskTypeIcon}</span>}
-            {ticket.taskTypeName}
-          </Field>
-        )}
+        <Field label={t("type")}>
+          {ticket.taskTypeName ? (
+            <>
+              {ticket.taskTypeIcon && <span className="mr-1">{ticket.taskTypeIcon}</span>}
+              {ticket.taskTypeName}
+            </>
+          ) : (
+            dash
+          )}
+        </Field>
 
-        <Field label={t("assignee")}>{ticket.assignee?.displayName || t("unassigned")}</Field>
+        <Field label={t("assignee")}>{ticket.assignee?.displayName || dash}</Field>
 
-        <Field label={t("reporter")}>{ticket.reporter?.displayName || t("unknownUser")}</Field>
+        <Field label={t("reporter")}>{ticket.reporter?.displayName || dash}</Field>
 
-        {ticket.parentTicketKey && (
-          <Field label={t("parentTicket")}>
+        <Field label={t("parentTicket")}>
+          {ticket.parentTicketKey ? (
             <Link
               href={`/projects/${code}/tickets/${ticket.parentTicketKey}`}
               className="text-accent-orange hover:underline font-mono"
             >
               {ticket.parentTicketKey}
             </Link>
-          </Field>
-        )}
+          ) : (
+            dash
+          )}
+        </Field>
 
-        {ticket.dueDate && <Field label={t("dueDate")}>{fmtDate(ticket.dueDate)}</Field>}
+        <Field label={t("dueDate")}>{fmtDate(ticket.dueDate) ?? dash}</Field>
 
-        {ticket.estimatedHours != null && (
-          <Field label={t("estimatedHours")}>{ticket.estimatedHours}h</Field>
-        )}
+        <Field label={t("estimatedHours")}>
+          {ticket.estimatedHours != null ? `${ticket.estimatedHours}h` : dash}
+        </Field>
 
-        {ticket.cumulativeWorkedHours != null && ticket.cumulativeWorkedHours > 0 && (
-          <Field label={t("workedHours")}>{ticket.cumulativeWorkedHours}h</Field>
-        )}
+        <Field label={t("workedHours")}>{`${ticket.cumulativeWorkedHours ?? 0}h`}</Field>
 
-        {ticket.externalBudget != null && ticket.externalBudget !== 0 && (
-          <Field label={t("externalBudgetLabel")}>{ticket.externalBudget}</Field>
-        )}
+        <Field label={t("externalBudgetLabel")}>
+          {ticket.externalBudget != null && ticket.externalBudget !== 0
+            ? ticket.externalBudget
+            : dash}
+        </Field>
 
-        {ticket.externalUser?.trim() && (
-          <Field label={t("externalUserLabel")}>{ticket.externalUser}</Field>
-        )}
+        <Field label={t("externalUserLabel")}>{has(ticket.externalUser) ?? dash}</Field>
 
-        {ticket.externalId?.trim() && (
-          <Field label={t("externalIdLabel")}>
-            <span className="font-mono">{ticket.externalId}</span>
-          </Field>
-        )}
+        <Field label={t("externalIdLabel")}>
+          {has(ticket.externalId) ? <span className="font-mono">{ticket.externalId}</span> : dash}
+        </Field>
 
-        {ticket.externalUrl?.trim() && (
-          <Field label={t("externalUrlLabel")}>
+        <Field label={t("externalUrlLabel")}>
+          {has(ticket.externalUrl) ? (
             <a
               href={ticket.externalUrl}
               target="_blank"
@@ -119,22 +126,16 @@ export function TaskPreviewSidebar({
               <ExternalLink className="h-3 w-3 shrink-0" />
               {ticket.externalUrl}
             </a>
-          </Field>
-        )}
+          ) : (
+            dash
+          )}
+        </Field>
 
-        {ticket.externalProject?.trim() && (
-          <Field label={t("externalProjectLabel")}>{ticket.externalProject}</Field>
-        )}
+        <Field label={t("externalProjectLabel")}>{has(ticket.externalProject) ?? dash}</Field>
 
-        {ticket.lastComment && (
-          <Field label={t("lastComment")}>
-            <span className="text-muted-foreground line-clamp-3">{ticket.lastComment}</span>
-          </Field>
-        )}
+        <Field label={t("createdAt")}>{fmtDate(ticket.createdAt) ?? dash}</Field>
 
-        <Field label={t("createdAt")}>{fmtDate(ticket.createdAt)}</Field>
-
-        {ticket.updatedAt && <Field label={t("updatedAt")}>{fmtDate(ticket.updatedAt)}</Field>}
+        <Field label={t("updatedAt")}>{fmtDate(ticket.updatedAt) ?? dash}</Field>
       </div>
     </div>
   );
